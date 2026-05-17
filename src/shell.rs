@@ -3,9 +3,10 @@ use std::env;
 use std::path::PathBuf;
 use std::collections::HashSet;
 use std::time::Instant;
-
+use libc;
 
 pub fn run() {
+    unsafe { libc::signal(libc::SIGINT, libc::SIG_IGN); }
     env::set_var("STARSHIP_SHELL", "bash");
     let mut exit_code: i32 = 0;
     let mut duration_ms: u64 = 0;
