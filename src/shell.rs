@@ -7,7 +7,10 @@ use libc;
 use crate::jobs;
 
 pub fn run() {
-    unsafe { libc::signal(libc::SIGINT, libc::SIG_IGN); }
+    unsafe { 
+        libc::signal(libc::SIGINT, libc::SIG_IGN);
+        libc::signal(libc::SIGTSTP, libc::SIG_IGN);
+    }
     env::set_var("STARSHIP_SHELL", "bash");
     let mut exit_code: i32 = 0;
     let mut duration_ms: u64 = 0;
@@ -85,6 +88,12 @@ pub fn run() {
             }
         };
         duration_ms = start.elapsed().as_millis() as u64;
+
+        for job in jobs::list() {
+            if job.status == job::JobStatus::Stopped {
+                println!("\n[{}] stopped\t{}", job.id, job.name);
+            }
+        }
     }
 }
 
