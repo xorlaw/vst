@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::collections::HashSet;
 use std::time::Instant;
 use libc;
+use crate::jobs;
 
 pub fn run() {
     unsafe { libc::signal(libc::SIGINT, libc::SIG_IGN); }
