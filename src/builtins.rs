@@ -190,3 +190,16 @@ fn fg(args: &[&str]) -> Result<(), RshError> {
     }
     Ok(())
 }
+
+fn bg(args: &[&str]) -> Result<(), RshError> {
+    let id: usize = match args.first() {
+        Some(s)     => s.parse().unwrap_or(0),
+        None        => 0,
+    };
+    let job = jobs::get_by_id(id)
+        .ok_or(RshError::JobNotFound(id))?;
+    unsafe { libc::kill(job.pid, libc::SIGCONT); }
+    jobs::set_status(id, jobs::JobStatus::Running);
+    println!("[{}] {} &", id, job.name);
+    Ok(())
+}
