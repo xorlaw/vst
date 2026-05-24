@@ -3,6 +3,7 @@ use std::env;
 use std::path::PathBuf;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
+use crate::jobs;
 
 static ALIASES: LazyLock<Mutex<HashMap<String, String>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
