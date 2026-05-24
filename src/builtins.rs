@@ -182,7 +182,7 @@ fn fg(args: &[&str]) -> Result<(), RshError> {
     let mut status = 0;
     unsafe { libc::waitpid(job.pid, &mut status, libc::WUNTRACED); }
     unsafe { libc::tcsetpgrp(libc::STDIN_FILENO, libc::getpgrp()); }
-    if unsafe { libc::WIFSTOPPED(status) } {
+    if libc::WIFSTOPPED(status) {
         jobs::set_status(id, jobs::JobStatus::Stopped);
         println!("\n[{}] stopped\t{}", id, job.name);
     } else {
