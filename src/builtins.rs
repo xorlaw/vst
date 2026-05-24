@@ -59,24 +59,19 @@ fn alias_list() -> Vec<(String, String)> {
 pub fn run(name: &str, args: &[&str]) -> Option<Result<(), RshError>> {
     match name {
         "exit" | "quit" => std::process::exit(0),
-
-        "cd" => Some(cd(args)),
-
-        "export" => Some(export(args)),
-
-
-
-
-        "help" => {
+        "cd"            => Some(cd(args)),
+        "export"        => Some(export(args)),
+        "help"          => {
             println!("rsh - the small, secure shell");
             println!("builtins: cd, exit, quit, help");
             Some(Ok(()))
         }
-        
-        "alias" => Some(alias(args)),
-        "unalias" => Some(unalias(args)),
-
-        _ => None,
+        "alias"         => Some(alias(args)),
+        "unalias"       => Some(unalias(args)),
+        "jobs"          => Some(jobs_list()),
+        "fg"            => Some(fg(args)),
+        "bg"            => Some(bg(args)),
+        _               => None,
     }
 }
 
@@ -156,4 +151,18 @@ fn unalias(args: &[&str]) -> Result<(), RshError> {
     Ok(())
 }
 
-
+fn jobs_list() -> Result<(), RshError> {
+    let jobs = jobs::list();
+    if jobs.is_empty() {
+        return Ok(());
+    }
+    for job in jobs {
+        let status = match jobs.status {
+            jobs::JobStatus::Running    => "running",
+            jobs::JobStatus::Stopped    => "stopped",
+            jobs::JobStatus::Done       => "done",
+        },
+        println!("[{}] {} {}\t{}", job.id, status, job.pid, job.name);
+    }
+    Ok(())
+}
