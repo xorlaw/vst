@@ -40,17 +40,24 @@ pub fn run(name: &str, args: &[&str], redirects: &[crate::parser::Redirect]) -> 
             }
         })?;
 
+    let pid = child.id() as pid_t;
+    unsafe {
+        setpgid(pid, pid);
+        tcsetpgrp(libc::STDIN_FILENO, pid);
+    }
+    jobs::add(pid, name.to_string());
+
+
     let status = child
         .wait()
         .map_err(|e| RshError::WaitFailed(name.to_string(), e))?;
 
-    if !status.success() {
-        if let Some(code) = status.code() {
-            eprintln!("rsh: '{name}' exited with code {code}");
-        }
+    let code = status.code().unwrap_or(1);
+    unsafe { tcsetpgrp(libc::STDIN_FILENO, libc::getpgrp()); }
+    if let Some(id) = jobs::find_by_pid(pid) {
+        jobs::remove(id);
     }
-    
-    Ok(status.code().unwrap_or(1))
+    Ok(code)
 }
 
 pub fn run_pipeline(pipeline: &Pipeline) -> Result<i32, RshError> {
