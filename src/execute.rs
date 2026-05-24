@@ -95,6 +95,8 @@ pub fn run_pipeline(pipeline: &Pipeline) -> Result<i32, RshError> {
                 }
             })?;
 
+        let pid = child.id() as pid_t;
+        unsafe { setpgid(pid, pid); }
         if !is_last {
             previous_stdout = child.stdout.take();
         }
@@ -110,6 +112,7 @@ pub fn run_pipeline(pipeline: &Pipeline) -> Result<i32, RshError> {
     }
 
 
+    unsafe { tcsetpgrp(libc::STDIN_FILENO, liobc::getpgrp()); }
     Ok(last_code)
 }
 
