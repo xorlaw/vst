@@ -90,7 +90,7 @@ pub fn run() {
         duration_ms = start.elapsed().as_millis() as u64;
 
         for job in jobs::list() {
-            if job.status == job::JobStatus::Stopped {
+            if job.status == jobs::JobStatus::Stopped {
                 println!("\n[{}] stopped\t{}", job.id, job.name);
             }
         }

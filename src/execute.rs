@@ -112,7 +112,7 @@ pub fn run_pipeline(pipeline: &Pipeline) -> Result<i32, RshError> {
     }
 
 
-    unsafe { tcsetpgrp(libc::STDIN_FILENO, liobc::getpgrp()); }
+    unsafe { tcsetpgrp(libc::STDIN_FILENO, libc::getpgrp()); }
     Ok(last_code)
 }
 
