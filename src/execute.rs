@@ -3,6 +3,8 @@ use crate::parser::Pipeline;
 use std::io;
 use std::fs::OpenOptions;
 use std::process::{Command, Stdio};
+use libc::{pid_t, setpgid, tcsetpgrp};
+use crate::jobs;
 
 pub fn run(name: &str, args: &[&str], redirects: &[crate::parser::Redirect]) -> Result<i32, RshError> {
     use crate::parser::Redirect;
