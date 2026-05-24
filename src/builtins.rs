@@ -157,11 +157,11 @@ fn jobs_list() -> Result<(), RshError> {
         return Ok(());
     }
     for job in jobs {
-        let status = match jobs.status {
+        let status = match job.status {
             jobs::JobStatus::Running    => "running",
             jobs::JobStatus::Stopped    => "stopped",
             jobs::JobStatus::Done       => "done",
-        },
+        };
         println!("[{}] {} {}\t{}", job.id, status, job.pid, job.name);
     }
     Ok(())
