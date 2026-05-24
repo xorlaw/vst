@@ -166,3 +166,27 @@ fn jobs_list() -> Result<(), RshError> {
     }
     Ok(())
 }
+
+fn fg(args: &[&str]) -> Result<(), RshError> {
+    let id: usize = match args.first() {
+        Some(s)     => s.parse().unwrap_or(0),
+        None        => 0,
+    };
+    let job = jobs::get_by_id(id)
+        .ok_or(RshError::JobNotFound(id))?;
+    unsafe {
+        libc::tcsetpgrp(libc::STDIN_FILENO, job.pid);
+        libc::kill(job.pid, libc::SIGCONT);
+    }
+    jobs::set_status(id, jobs::JobStatus::Running);
+    let mut status = 0;
+    unsafe { libc::waitpid(job.pid, &mut status, libc::WUNTRACED); }
+    unsafe { libc::tcsetpgrp(libc::STDIN_FILENO, libx::getpgrp()); }
+    if unsafe { libc::WIFSTOPPED(status) } {
+        jobs::set_status(id, jobs::JobStatus::Stopped);
+        println!("\n[{}] stopped\t{}", id, job.name);
+    } else {
+        jobs::remove(id);
+    }
+    Ok(())
+}
