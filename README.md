@@ -1,3 +1,5 @@
+NOTE: I have moved this project along with pretty much all of my other projects to Codeberg. RSH is available on codeberg [here](https://codeberg.org/xorlaw/rsh).
+
 # rsh
 **the small, simple rust shell**
 
