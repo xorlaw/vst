@@ -22,12 +22,6 @@ The Makefile is designed to be pretty flexible. This section is basically just s
 
 If you are a regular user, run `make build`, then `make install`.
 
-### donating
-
-Donations are highly appreciated and help me work on this more often as it helps motivate me.
-
-**Ko-Fi**: [@xorlaw](https://ko-fi.com/xorlaw)
-
 ### contributing
 
 To contribute, open a pull request. Anything that can help this project be better is accepted.
