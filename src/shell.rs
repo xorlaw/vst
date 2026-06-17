@@ -7,9 +7,13 @@ use libc;
 use crate::jobs;
 
 pub fn run() {
-    unsafe { 
+    unsafe {
+        let pid = libc::getpid();
+        libc::tcsetpgrp(libc::STDIN_FILENO, pid);
         libc::signal(libc::SIGINT, libc::SIG_IGN);
         libc::signal(libc::SIGTSTP, libc::SIG_IGN);
+        libc::signal(libc::SIGTTOU, libc::SIG_IGN);
+        libc::signal(libc::SIGTTIN, libc::SIG_IGN);
     }
     env::set_var("STARSHIP_SHELL", "bash");
     let mut exit_code: i32 = 0;
@@ -113,8 +117,3 @@ fn build_prompt(exit_code: i32, duration_ms: u64) -> String {
 
 
 }
-
-
-
-
-
