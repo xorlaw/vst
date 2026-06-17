@@ -47,12 +47,21 @@ pub fn run(name: &str, args: &[&str], redirects: &[crate::parser::Redirect]) -> 
     }
     jobs::add(pid, name.to_string());
 
-
-    let status = child
-        .wait()
-        .map_err(|e| RshError::WaitFailed(name.to_string(), e))?;
-
-    let code = status.code().unwrap_or(1);
+    let mut wstatus: i32 = 0;
+    loop {
+        let result = unsafe { libc::waitpid(pid, &mut wstatus, libc::WUNTRACED) };
+        if result < 0 { break; }
+        if libc::WIFSTOPPED(wstatus) {
+            unsafe { tcsetpgrp(libc::STDIN_FILENO, libc::getpgrp()); }
+            if let Some(id) = jobs::find_by_pid(pid) {
+                jobs::set_status(id, jobs::JobStatus::Stopped);
+                println!("[{}] stopped\t{}", id, name);
+            }
+            return Ok(128 + libc::SIGTSTP);
+        }
+        if libc::WIFEXITED(wstatus) || libc::WIFSIGNALED(wstatus) { break; }
+    }
+    let code = if libc::WIFEXITED(wstatus) { libc::WEXITSTATUS(wstatus) } else { 1 };
     unsafe { tcsetpgrp(libc::STDIN_FILENO, libc::getpgrp()); }
     if let Some(id) = jobs::find_by_pid(pid) {
         jobs::remove(id);
